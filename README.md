@@ -43,7 +43,7 @@ E-Surat FST adalah sistem informasi berbasis web untuk mengelola layanan surat m
 | Nadia Putri Pohan | 2417020084 | Project Manager |
 | Ririn Pirdes | 2417020092 | Quality Assurance dan Documentation |
 | Farhatun Nahri | 2417020075 | Programmer |
-| Fauzan Al Hadi | 2417020078 | Requirement Analysis |
+| Fauzan AlHadi | 2417020078 | Requirement Analysis |
 | Suci Ramadhani | 2417020071 | UI/UX |
 
 Dosen Pengampu: Haditya Prasetyo, S.Kom., M.Kom.
