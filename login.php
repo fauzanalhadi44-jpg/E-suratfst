@@ -4,59 +4,118 @@ require __DIR__ . '/includes/bootstrap.php';
 
 // Jika pengguna sudah login, arahkan ke dashboard sesuai perannya.
 if (user()) {
-    redirect(user()['role'] === 'admin' ? 'admin/dashboard.php' : 'mahasiswa/dashboard.php');
+    redirect(user()['role'] === 'admin'
+        ? 'admin/dashboard.php'
+        : 'mahasiswa/dashboard.php');
 }
 
 $role = $_POST['role'] ?? ($_GET['role'] ?? 'admin');
-if (!in_array($role, ['admin', 'mahasiswa'], true)) $role = 'admin';
+
+if (!in_array($role, ['admin', 'mahasiswa'], true)) {
+    $role = 'admin';
+}
 
 $error = '';
 $identitas = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
     csrf_check();
 
     $now = time();
 
-    $_SESSION['login_attempts'] = array_values(array_filter(
-        $_SESSION['login_attempts'] ?? [],
-        fn($time) => $time > $now - 300
-    ));
+    // =====================================
+    // PEMBATASAN PERCOBAAN LOGIN 30 DETIK
+    // =====================================
 
-    if (count($_SESSION['login_attempts']) >= 5) {
-        $error = 'Terlalu banyak percobaan masuk. Silakan coba lagi dalam 5 menit.';
+    $blockedUntil = (int)($_SESSION['login_blocked_until'] ?? 0);
+
+    if ($blockedUntil > $now) {
+
+        $sisa = $blockedUntil - $now;
+
+        $error = 'Terlalu banyak percobaan masuk. Silakan coba lagi dalam '
+            . $sisa . ' detik.';
+
     } else {
-        $identitas = trim($_POST['identitas'] ?? '');
-        $password = $_POST['kata_sandi'] ?? '';
-        $kolom = $role === 'admin' ? 'username' : 'nim';
 
-        $stmt = q($pdo,
-            "SELECT * FROM pengguna WHERE role = ? AND ($kolom = ? OR email = ?) LIMIT 1",
-            [$role, $identitas, $identitas]
-        );
+        unset($_SESSION['login_blocked_until']);
 
-        $akun = $stmt->fetch();
+        // Menghitung percobaan login dalam 30 detik terakhir.
+        $_SESSION['login_attempts'] = array_values(array_filter(
+            $_SESSION['login_attempts'] ?? [],
+            fn($time) => $time > $now - 30
+        ));
 
-        if ($akun && password_verify($password, $akun['kata_sandi'])) {
-            session_regenerate_id(true);
+        if (count($_SESSION['login_attempts']) >= 5) {
 
-            $_SESSION['user'] = [
-                'id' => (int) $akun['id_pengguna'],
-                'nama' => $akun['nama'],
-                'role' => $akun['role']
-            ];
+            $_SESSION['login_blocked_until'] = $now + 30;
 
-            unset($_SESSION['login_attempts']);
+            $error = 'Terlalu banyak percobaan masuk. Silakan coba lagi dalam 30 detik.';
 
-            redirect($akun['role'] === 'admin'
-                ? 'admin/dashboard.php'
-                : 'mahasiswa/dashboard.php');
+        } else {
+
+            $identitas = trim($_POST['identitas'] ?? '');
+            $password = $_POST['kata_sandi'] ?? '';
+
+            $kolom = $role === 'admin' ? 'username' : 'nim';
+
+            $stmt = q(
+                $pdo,
+                "SELECT * FROM pengguna
+                 WHERE role = ? AND ($kolom = ? OR email = ?)
+                 LIMIT 1",
+                [$role, $identitas, $identitas]
+            );
+
+            $akun = $stmt->fetch();
+
+            // =====================================
+            // LOGIN BERHASIL
+            // =====================================
+
+            if ($akun && password_verify($password, $akun['kata_sandi'])) {
+
+                session_regenerate_id(true);
+
+                $_SESSION['user'] = [
+                    'id' => (int)$akun['id_pengguna'],
+                    'nama' => $akun['nama'],
+                    'role' => $akun['role']
+                ];
+
+                // Hapus riwayat percobaan login.
+                unset($_SESSION['login_attempts']);
+                unset($_SESSION['login_blocked_until']);
+
+                redirect(
+                    $akun['role'] === 'admin'
+                    ? 'admin/dashboard.php'
+                    : 'mahasiswa/dashboard.php'
+                );
+            }
+
+            // =====================================
+            // LOGIN GAGAL
+            // =====================================
+
+            $_SESSION['login_attempts'][] = $now;
+
+            if (count($_SESSION['login_attempts']) >= 5) {
+
+                // Blokir selama 30 detik setelah 5 kegagalan.
+                $_SESSION['login_blocked_until'] = $now + 30;
+
+                $error = 'Terlalu banyak percobaan masuk. Silakan coba lagi dalam 30 detik.';
+
+            } else {
+
+                $error = ($role === 'admin'
+                    ? 'Username/email'
+                    : 'NIM/email')
+                    . ' atau kata sandi salah.';
+            }
         }
-
-        $_SESSION['login_attempts'][] = $now;
-
-        $error = ($role === 'admin' ? 'Username/email' : 'NIM/email')
-            . ' atau kata sandi salah.';
     }
 }
 
@@ -69,7 +128,9 @@ $judul = $isAdmin
 
 <!doctype html>
 <html lang="id">
+
 <head>
+
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -81,6 +142,7 @@ $judul = $isAdmin
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
+
         * {
             box-sizing: border-box;
         }
@@ -287,6 +349,48 @@ $judul = $isAdmin
             box-shadow: 0 0 0 3px rgba(75,83,32,.12);
         }
 
+        /* FITUR LIHAT KATA SANDI */
+
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-wrapper input {
+            padding-right: 55px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: transparent;
+            color: #68704e;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+        }
+
+        .toggle-password:hover {
+            color: #414b18;
+        }
+
+        .toggle-password svg {
+            width: 21px;
+            height: 21px;
+            display: block;
+        }
+
+        .toggle-password svg[hidden] {
+            display: none !important;
+        }
+
         /* TOMBOL LOGIN */
 
         .submit-btn {
@@ -354,6 +458,7 @@ $judul = $isAdmin
         /* RESPONSIVE TABLET */
 
         @media(max-width: 900px) {
+
             .login-screen {
                 grid-template-columns: 1fr;
             }
@@ -379,6 +484,7 @@ $judul = $isAdmin
         /* RESPONSIVE HP */
 
         @media(max-width: 480px) {
+
             .intro-panel {
                 padding: 35px 6%;
                 min-height: auto;
@@ -429,7 +535,9 @@ $judul = $isAdmin
                 height: 47px;
             }
         }
+
     </style>
+
 </head>
 
 <body>
@@ -516,6 +624,7 @@ $judul = $isAdmin
 
     </aside>
 
+
     <!-- PANEL KANAN -->
 
     <main class="form-panel">
@@ -530,11 +639,15 @@ $judul = $isAdmin
                     : 'Gunakan NIM atau email mahasiswa.' ?>
             </p>
 
+
             <!-- PESAN NOTIFIKASI -->
 
             <?php if (!empty($_SESSION['flash'])):
+
                 [$flashType, $flashMessage] = $_SESSION['flash'];
+
                 unset($_SESSION['flash']);
+
             ?>
 
                 <div class="alert <?= e($flashType) ?>">
@@ -542,6 +655,7 @@ $judul = $isAdmin
                 </div>
 
             <?php endif; ?>
+
 
             <?php if ($error): ?>
 
@@ -551,13 +665,22 @@ $judul = $isAdmin
 
             <?php endif; ?>
 
+
             <!-- FORM LOGIN -->
 
-            <form method="post" action="<?= url('login.php') ?>" autocomplete="on">
+            <form
+                method="post"
+                action="<?= url('login.php') ?>"
+                autocomplete="on"
+            >
 
                 <?= csrf_field() ?>
 
-                <input type="hidden" name="role" value="<?= e($role) ?>">
+                <input
+                    type="hidden"
+                    name="role"
+                    value="<?= e($role) ?>"
+                >
 
                 <div class="field">
 
@@ -579,27 +702,90 @@ $judul = $isAdmin
 
                 </div>
 
+
+                <!-- INPUT KATA SANDI DENGAN IKON MATA -->
+
                 <div class="field">
 
                     <label for="kata_sandi">
                         Kata sandi
                     </label>
 
-                    <input
-                        id="kata_sandi"
-                        type="password"
-                        name="kata_sandi"
-                        required
-                        autocomplete="current-password"
-                    >
+                    <div class="password-wrapper">
+
+                        <input
+                            id="kata_sandi"
+                            type="password"
+                            name="kata_sandi"
+                            required
+                            autocomplete="current-password"
+                        >
+
+                        <button
+                            type="button"
+                            id="togglePassword"
+                            class="toggle-password"
+                            aria-label="Tampilkan kata sandi"
+                            aria-pressed="false"
+                        >
+
+                            <!-- IKON MATA TERBUKA -->
+
+                            <svg
+                                id="eyeOpen"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
+
+                                <circle cx="12" cy="12" r="3"/>
+
+                            </svg>
+
+
+                            <!-- IKON MATA TERTUTUP -->
+
+                            <svg
+                                id="eyeClosed"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                hidden
+                            >
+
+                                <path d="M3 3l18 18"/>
+
+                                <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+
+                                <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3 3.8"/>
+
+                                <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.5 0 2.8-.4 4-1"/>
+
+                            </svg>
+
+                        </button>
+
+                    </div>
 
                 </div>
 
+
                 <button class="submit-btn" type="submit">
+
                     Masuk ke portal <?= $isAdmin ? 'admin' : 'mahasiswa' ?>
+
                 </button>
 
             </form>
+
 
             <!-- PINDAH PORTAL -->
 
@@ -608,10 +794,13 @@ $judul = $isAdmin
                 <?= $isAdmin ? 'Mahasiswa?' : 'Staf akademik?' ?>
 
                 <a href="<?= url('login.php?role=' . ($isAdmin ? 'mahasiswa' : 'admin')) ?>">
+
                     Masuk sebagai <?= $isAdmin ? 'mahasiswa' : 'admin' ?>
+
                 </a>
 
             </p>
+
 
             <!-- DAFTAR MAHASISWA / INFORMASI ADMIN -->
 
@@ -624,11 +813,13 @@ $judul = $isAdmin
             <?php else: ?>
 
                 <p class="register-note">
+
                     Belum memiliki akun?
 
                     <a href="<?= url('register.php') ?>">
                         Daftar sebagai mahasiswa
                     </a>
+
                 </p>
 
             <?php endif; ?>
@@ -638,6 +829,64 @@ $judul = $isAdmin
     </main>
 
 </div>
+
+
+<!-- JAVASCRIPT LIHAT / SEMBUNYIKAN PASSWORD -->
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const passwordInput = document.getElementById('kata_sandi');
+
+    const togglePassword = document.getElementById('togglePassword');
+
+    const eyeOpen = document.getElementById('eyeOpen');
+
+    const eyeClosed = document.getElementById('eyeClosed');
+
+    if (
+        !passwordInput ||
+        !togglePassword ||
+        !eyeOpen ||
+        !eyeClosed
+    ) {
+        return;
+    }
+
+    togglePassword.addEventListener('click', function () {
+
+        const sedangTersembunyi =
+            passwordInput.type === 'password';
+
+        // Mengubah tipe input.
+        passwordInput.type = sedangTersembunyi
+            ? 'text'
+            : 'password';
+
+        // Mengganti ikon mata.
+        eyeOpen.hidden = sedangTersembunyi;
+
+        eyeClosed.hidden = !sedangTersembunyi;
+
+        // Memperbarui keterangan aksesibilitas.
+        togglePassword.setAttribute(
+            'aria-label',
+            sedangTersembunyi
+                ? 'Sembunyikan kata sandi'
+                : 'Tampilkan kata sandi'
+        );
+
+        togglePassword.setAttribute(
+            'aria-pressed',
+            sedangTersembunyi ? 'true' : 'false'
+        );
+
+    });
+
+});
+
+</script>
 
 </body>
 </html>
