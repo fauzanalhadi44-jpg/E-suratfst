@@ -1,9 +1,13 @@
-
-# Konfigurasi database
+# Konfigurasi database dan data rahasia
 config/config.php
+.env
+.env.*
+
+# Database lokal dan backup
+*.sql
 
 # Dokumen upload mahasiswa
-uploads/*
+uploads/
 
 # File sistem
 .DS_Store
