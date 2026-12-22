@@ -64,9 +64,6 @@ jobs:
 
           cd "$DEPLOY_DIR"
 
-          lftp --env-password -u "$FTP_USERNAME" -p 21 \
-            -e 'mirror -R --verbose --parallel=1 --no-perms --overwrite . /htdocs; bye' \
-            "$FTP_SERVER"
           FTP_USERNAME=$(printf '%s' "$FTP_USERNAME" | tr -d '[:space:]')
           FTP_SERVER=$(printf '%s' "$FTP_SERVER" | tr -d '[:space:]')
           if [[ ! "$FTP_USERNAME" =~ ^if0_[0-9]+$ || "$FTP_SERVER" != "ftpupload.net" ]]; then
