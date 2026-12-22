@@ -16,9 +16,10 @@ $nu = unread($pdo);
 ?><!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($judul ?? 'Beranda') ?> - <?= e(APP_NAME) ?></title>
-<link rel="stylesheet" href="<?= url('assets/css/style.css') ?>"></head><body>
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css') . '?v=' . (int) filemtime(__DIR__ . '/../assets/css/style.css')) ?>"></head><body>
 <div class="layout">
-<aside class="sidebar">
+<aside class="sidebar" id="sidebar">
+  <button class="sidebar-close" type="button" aria-label="Tutup menu">&times;</button>
   <div class="brand"><?= e(APP_NAME) ?></div>
   <nav><?php foreach ($menu as [$lbl, $href]): ?>
     <a href="<?= url($href) ?>" class="<?= $key === $href ? 'on' : '' ?>"><?= e($lbl) ?></a>
@@ -27,8 +28,9 @@ $nu = unread($pdo);
     <form method="post" action="<?= url('logout.php') ?>" data-confirm="Yakin ingin keluar?"><?= csrf_field() ?><button class="btn sec sm" type="submit">Keluar</button></form>
   </div>
 </aside>
+<button class="sidebar-backdrop" type="button" aria-label="Tutup menu" hidden></button>
 <main class="main">
-  <div class="topbar"><button class="btn sec sm burger" type="button">&#9776; Menu</button><span></span>
+  <div class="topbar"><button class="btn sec sm burger" type="button" aria-controls="sidebar" aria-expanded="false">&#9776; Menu</button><span></span>
     <a class="bell" href="<?= url('notifikasi.php') ?>" title="Notifikasi">&#128276;<?php if ($nu): ?><b><?= $nu ?></b><?php endif; ?></a></div>
   <?php if (!empty($_SESSION['flash'])): [$ft, $fm] = $_SESSION['flash']; unset($_SESSION['flash']); ?>
     <div class="alert <?= e($ft) ?>"><?= e($fm) ?></div><?php endif; ?>
