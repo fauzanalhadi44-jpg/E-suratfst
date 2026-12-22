@@ -49,16 +49,21 @@ jobs:
             --exclude='/.htaccess' \
             ./ "$DEPLOY_DIR/"
 
-          lftp -c "
-            set cmd:fail-exit yes;
-            set ftp:ssl-force true;
-            set ftp:ssl-protect-data true;
-            set ssl:verify-certificate true;
-            set ftp:passive-mode yes;
-            set net:timeout 30;
-            set net:max-retries 3;
-            set net:reconnect-interval-base 5;
-            open --env-password -u \"$FTP_USERNAME\" \"ftp://$FTP_SERVER:21\";
-            mirror -R --verbose --parallel=1 --no-perms --overwrite \"$DEPLOY_DIR\" /htdocs;
-            bye;
-          "
+          cat > "$HOME/.lftprc" <<'LFTP_CONFIG'
+          set cmd:fail-exit yes
+          set ftp:ssl-allow yes
+          set ftp:ssl-force yes
+          set ftp:ssl-protect-data yes
+          set ssl:verify-certificate yes
+          set ssl:check-hostname yes
+          set ftp:passive-mode yes
+          set net:timeout 30
+          set net:max-retries 3
+          set net:reconnect-interval-base 5
+          LFTP_CONFIG
+
+          cd "$DEPLOY_DIR"
+
+          lftp --env-password -u "$FTP_USERNAME" -p 21 \
+            -e 'mirror -R --verbose --parallel=1 --no-perms --overwrite . /htdocs; bye' \
+            "$FTP_SERVER"
