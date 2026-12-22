@@ -1,3 +1,4 @@
+
 <?php
 require __DIR__ . '/../includes/bootstrap.php';
 
@@ -69,17 +70,14 @@ require __DIR__ . '/../includes/header.php';
 
 <!-- ================= DASHBOARD MAHASISWA ================= -->
 
-<section class="student-dashboard">
-    <div class="dashboard-welcome">
-        <div>
-            <h1>Halo, <?= e($u['nama']) ?></h1>
-            <p class="muted">Ringkasan pengajuan surat Anda.</p>
-        </div>
-        <a class="btn" href="<?= url('mahasiswa/ajukan.php') ?>">+ Ajukan surat</a>
-    </div>
+<h1>Halo, <?= e($u['nama']) ?></h1>
+
+<p class="muted">
+    Ringkasan pengajuan surat Anda.
+</p>
 
 <!-- Statistik pengajuan -->
-<div class="grid g4 dashboard-stats">
+<div class="grid g4">
     <?php foreach ($c as $s => $n): ?>
         <div class="card stat">
             <div class="n"><?= $n ?></div>
@@ -93,9 +91,11 @@ require __DIR__ . '/../includes/header.php';
     <h2>Pengajuan berjalan</h2>
 
     <?php if (!$jalan): ?>
-        <p class="muted dashboard-empty">
+        <p class="muted">
             Tidak ada pengajuan berjalan.
-            <a href="<?= url('mahasiswa/ajukan.php') ?>">Ajukan surat baru.</a>
+            <a href="<?= url('mahasiswa/ajukan.php') ?>">
+                Ajukan surat
+            </a>
         </p>
     <?php endif; ?>
 
@@ -117,7 +117,7 @@ require __DIR__ . '/../includes/header.php';
 </div>
 
 <!-- Notifikasi dan pengajuan terbaru -->
-<div class="grid g2 dashboard-recent">
+<div class="grid g2">
 
     <!-- Notifikasi -->
     <div class="card">
@@ -125,7 +125,7 @@ require __DIR__ . '/../includes/header.php';
 
         <?php if (!$notifs): ?>
             <p class="muted">
-                Belum ada notifikasi. Pembaruan status surat dari admin akan muncul di sini.
+                Belum ada notifikasi.
             </p>
         <?php endif; ?>
 
@@ -151,7 +151,7 @@ require __DIR__ . '/../includes/header.php';
 
         <?php if (!$terbaru): ?>
             <p class="muted">
-                Belum ada pengajuan. Surat yang sudah Anda ajukan akan muncul di sini.
+                Belum ada pengajuan.
             </p>
         <?php endif; ?>
 
@@ -176,30 +176,6 @@ require __DIR__ . '/../includes/header.php';
 
 </div>
 
-
-
-
-<?php if (!$terbaru): ?>
-<section class="card dashboard-guide" aria-labelledby="dashboard-guide-title">
-    <h2 id="dashboard-guide-title">Cara mengajukan surat</h2>
-    <p class="muted">Ikuti langkah berikut untuk memulai pengajuan.</p>
-    <ol class="dashboard-steps">
-        <li>
-            <span class="dashboard-step-number" aria-hidden="true">1</span>
-            <div><strong>Pilih jenis surat</strong><p>Buka menu Ajukan Surat, pilih jenis surat, lalu isi tujuan dan keperluan.</p></div>
-        </li>
-        <li>
-            <span class="dashboard-step-number" aria-hidden="true">2</span>
-            <div><strong>Unggah dokumen</strong><p>Lengkapi persyaratan sesuai jenis surat dan kirim pengajuan.</p></div>
-        </li>
-        <li>
-            <span class="dashboard-step-number" aria-hidden="true">3</span>
-            <div><strong>Pantau status</strong><p>Lihat perkembangan surat melalui Riwayat Pengajuan dan Notifikasi.</p></div>
-        </li>
-    </ol>
-</section>
-<?php endif; ?>
-</section>
 
 <!-- ================= MODAL KONFIRMASI LOGOUT ================= -->
 
