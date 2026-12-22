@@ -63,7 +63,9 @@ dl.kv{display:grid;grid-template-columns:150px 1fr;gap:.35rem .75rem;margin:0}dl
 .card, .grid > * { min-width: 0; }
 .sidebar-backdrop[hidden] { display: none !important; }
 
-@media screen and (max-width: 860px) {
+@media screen and (max-width: 860px),
+       screen and (orientation: portrait) and (max-width: 1400px),
+       screen and (any-pointer: coarse) and (max-width: 1400px) {
     .layout { display: block; min-height: 100vh; }
     .main {
         width: 100%;
@@ -76,7 +78,7 @@ dl.kv{display:grid;grid-template-columns:150px 1fr;gap:.35rem .75rem;margin:0}dl
         position: fixed;
         top: 0;
         left: 0;
-        width: 280px;
+        width: 18rem;
         max-width: 85vw;
         height: 100vh;
         height: 100dvh;
@@ -128,7 +130,7 @@ dl.kv{display:grid;grid-template-columns:150px 1fr;gap:.35rem .75rem;margin:0}dl
         display: inline-flex;
         align-items: center;
         gap: .4rem;
-        min-height: 40px;
+        min-height: 2.75rem;
     }
     .topbar { gap: .75rem; margin-bottom: 1rem; }
     .g4, .g3, .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -147,7 +149,8 @@ dl.kv{display:grid;grid-template-columns:150px 1fr;gap:.35rem .75rem;margin:0}dl
     h1 { font-size: 1.3rem; }
     h2 { font-size: 1.05rem; }
     .card { padding: .85rem .9rem; border-radius: 12px; }
-    .g4, .g3, .g2 { grid-template-columns: minmax(0, 1fr); }
+    .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g3, .g2 { grid-template-columns: minmax(0, 1fr); }
     input[type=text], input[type=email], input[type=password],
     input[type=number], input[type=date], input[type=file],
     select, textarea {
@@ -169,4 +172,138 @@ dl.kv{display:grid;grid-template-columns:150px 1fr;gap:.35rem .75rem;margin:0}dl
     }
     .main { padding: 0; }
     .card { box-shadow: none; border: 1px solid #ccc; }
+}
+
+
+/* Dashboard mahasiswa */
+.student-dashboard {
+    min-width: 0;
+    max-width: 1120px;
+    margin-inline: auto;
+    overflow-wrap: anywhere;
+}
+.dashboard-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+.dashboard-welcome .muted { margin: .3rem 0 0; }
+.dashboard-welcome .btn { flex-shrink: 0; }
+.student-dashboard .dashboard-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 1rem;
+}
+.student-dashboard .dashboard-stats .card {
+    margin: 0;
+    min-width: 0;
+    padding: 1rem .65rem;
+    border: 1px solid var(--line);
+}
+.dashboard-stats .stat .n { line-height: 1.25; margin-bottom: .4rem; }
+.dashboard-stats .pill { max-width: 100%; white-space: normal; }
+.dashboard-recent { margin-bottom: 1rem; }
+.dashboard-recent > .card { margin-bottom: 0; }
+.student-dashboard .card h2 { margin-bottom: .65rem; }
+.dashboard-empty { margin: 0; }
+.dashboard-guide { border: 1px solid #dce3ce; }
+.dashboard-guide > p { margin: 0 0 .85rem; }
+.dashboard-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .65rem;
+}
+.dashboard-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+    padding: .75rem;
+    background: #f4f6ed;
+    border-radius: .65rem;
+    min-width: 0;
+}
+.dashboard-step-number {
+    flex: 0 0 1.75rem;
+    height: 1.75rem;
+    display: grid;
+    place-items: center;
+    background: var(--olive);
+    color: #fff;
+    border-radius: 50%;
+    font-size: .85rem;
+    font-weight: 700;
+}
+.dashboard-steps strong { display: block; font-size: .93rem; }
+.dashboard-steps p { margin: .2rem 0 0; font-size: .85rem; color: var(--mut); }
+
+/* Layar sentuh dan viewport desktop dalam posisi potret. */
+@media screen and (min-width: 601px) and (orientation: portrait) and (max-width: 1400px),
+       screen and (min-width: 601px) and (any-pointer: coarse) and (max-width: 1400px) {
+    html:has(.layout), html.surat-app {
+        font-size: var(--surat-font-size, clamp(16px, min(4vw, 5vh), 56px));
+    }
+    .layout .btn, .layout input, .layout select, .layout textarea {
+        font-size: 1rem;
+    }
+    .layout .btn.sm { font-size: .85rem; }
+}
+@media screen and (max-width: 860px),
+       screen and (orientation: portrait) and (max-width: 1400px),
+       screen and (any-pointer: coarse) and (max-width: 1400px) {
+    .layout .main { padding: .85rem .9rem 1.5rem; }
+    .layout .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        padding: .55rem 0;
+        margin: 0 0 .85rem;
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+    }
+    .layout .sidebar .brand { overflow-wrap: anywhere; }
+    .layout .sidebar nav a { padding: .75rem .8rem; }
+    .layout .sidebar .usercard { flex-shrink: 0; overflow-wrap: anywhere; }
+    .student-dashboard .dashboard-welcome {
+        display: block;
+        margin-bottom: 1rem;
+    }
+    .dashboard-welcome h1 { font-size: 1.45rem; line-height: 1.3; }
+    .dashboard-welcome .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.75rem;
+        width: 100%;
+        margin-top: .8rem;
+    }
+    .student-dashboard .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .65rem;
+        margin-bottom: .8rem;
+    }
+    .student-dashboard .card { border-radius: .8rem; padding: .85rem; }
+    .student-dashboard .dashboard-stats .card { padding: .85rem .4rem; }
+    .student-dashboard .dashboard-stats .stat .n { font-size: 1.85rem; }
+    .student-dashboard .dashboard-recent {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .65rem;
+    }
+    .dashboard-steps { grid-template-columns: minmax(0, 1fr); }
+    .logout-confirm-box {
+        width: min(100%, 24rem) !important;
+        padding: 1.4rem !important;
+        border-radius: 1.2rem !important;
+    }
+    .logout-confirm-box h3 { font-size: 1.2rem !important; }
+    .logout-confirm-box p { font-size: .9rem !important; margin-bottom: 1rem !important; }
+    .logout-confirm-actions { flex-wrap: wrap; gap: .5rem !important; }
+    .logout-confirm-actions button { font-size: .9rem !important; padding: .65rem .85rem !important; }
+}
+@media print {
+    .dashboard-welcome .btn, .dashboard-guide { display: none !important; }
 }
