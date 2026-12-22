@@ -17,6 +17,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout source code
@@ -24,27 +25,40 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Deploy ke InfinityFree
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          port: 21
-          protocol: ftps
-          security: strict
-          local-dir: ./
-          server-dir: /htdocs/
-          dry-run: false
-          dangerous-clean-slate: false
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/config/**
-            **/uploads/**
-            **/node_modules/**
-            **/.env*
-            **/*.sql
-            **/*.zip
-            **/README.md
-            **/setup.php
+      - name: Install LFTP
+        run: sudo apt-get update && sudo apt-get install -y lftp rsync
+
+      - name: Upload ke InfinityFree
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          DEPLOY_DIR=$(mktemp -d)
+
+          rsync -a \
+            --exclude='.git*' \
+            --exclude='config/' \
+            --exclude='uploads/' \
+            --exclude='node_modules/' \
+            --exclude='.env*' \
+            --exclude='*.sql' \
+            --exclude='*.zip' \
+            --exclude='README.md' \
+            --exclude='setup.php' \
+            --exclude='/.htaccess' \
+            ./ "$DEPLOY_DIR/"
+
+          lftp -c "
+            set cmd:fail-exit yes;
+            set ftp:ssl-force true;
+            set ftp:ssl-protect-data true;
+            set ssl:verify-certificate true;
+            set ftp:passive-mode yes;
+            set net:timeout 30;
+            set net:max-retries 3;
+            set net:reconnect-interval-base 5;
+            open --env-password -u \"$FTP_USERNAME\" \"ftp://$FTP_SERVER:21\";
+            mirror -R --verbose --parallel=1 --no-perms --overwrite \"$DEPLOY_DIR\" /htdocs;
+            bye;
+          "
