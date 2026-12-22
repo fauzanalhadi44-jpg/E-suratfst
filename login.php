@@ -1,4 +1,3 @@
-
 <?php
 require __DIR__ . '/includes/bootstrap.php';
 
@@ -533,6 +532,155 @@ $judul = $isAdmin
 
             .submit-btn {
                 height: 47px;
+            }
+        }
+
+        /* TAMPILAN HP, TERMASUK MODE SITUS DESKTOP */
+        @media screen and (max-width: 600px),
+               screen and (orientation: portrait) and (max-width: 1400px),
+               screen and (any-pointer: coarse) and (max-width: 1400px) {
+
+            /* Ukuran mengikuti lebar layar, termasuk viewport desktop HP. */
+            :root {
+                --login-unit: clamp(.9px, .25vw, 3.5px);
+            }
+
+            .login-screen {
+                display: flex;
+                flex-direction: column;
+                min-height: 100vh;
+                min-height: 100dvh;
+            }
+
+            .intro-panel {
+                min-height: auto;
+                padding: calc(24 * var(--login-unit)) 6%;
+            }
+
+            .intro-content,
+            .form-content {
+                width: 100%;
+                max-width: none;
+                min-width: 0;
+            }
+
+            .brand {
+                gap: calc(12 * var(--login-unit));
+                font-size: calc(23 * var(--login-unit));
+                margin: 0 0 calc(14 * var(--login-unit));
+            }
+
+            .brand-icon {
+                flex: 0 0 calc(46 * var(--login-unit));
+                width: calc(46 * var(--login-unit));
+                height: calc(46 * var(--login-unit));
+                border-radius: calc(12 * var(--login-unit));
+            }
+
+            .brand-icon svg {
+                width: calc(28 * var(--login-unit));
+                height: calc(28 * var(--login-unit));
+            }
+
+            .role-label {
+                min-width: 0;
+                max-width: 100%;
+                padding: calc(7 * var(--login-unit)) calc(16 * var(--login-unit));
+                border-radius: calc(24 * var(--login-unit));
+                font-size: max(13px, calc(14 * var(--login-unit)));
+                margin: 0 0 calc(12 * var(--login-unit));
+            }
+
+            .intro-heading {
+                max-width: none;
+                font-size: max(15px, calc(17 * var(--login-unit)));
+                margin: 0;
+            }
+
+            /* Ringkas panel agar formulir langsung terlihat di HP. */
+            .feature-list {
+                display: none;
+            }
+
+            .form-panel {
+                display: block;
+                flex: 1;
+                padding: calc(32 * var(--login-unit)) 6% calc(40 * var(--login-unit));
+            }
+
+            .form-content {
+                margin: 0;
+            }
+
+            .form-content h1 {
+                font-size: calc(29 * var(--login-unit));
+                letter-spacing: -.02em;
+                margin: 0 0 calc(10 * var(--login-unit));
+            }
+
+            .subtitle {
+                font-size: max(14px, calc(15 * var(--login-unit)));
+                color: #6c6c6c;
+                line-height: 1.5;
+                margin: 0 0 calc(26 * var(--login-unit));
+            }
+
+            .field {
+                margin-bottom: calc(19 * var(--login-unit));
+            }
+
+            .field label {
+                font-size: max(14px, calc(15 * var(--login-unit)));
+                color: #555;
+                margin: 0 0 calc(8 * var(--login-unit)) calc(10 * var(--login-unit));
+            }
+
+            .field input,
+            .submit-btn {
+                height: max(46px, calc(50 * var(--login-unit)));
+                font-size: max(16px, calc(16 * var(--login-unit)));
+                border-radius: calc(26 * var(--login-unit));
+            }
+
+            .field input {
+                padding: 0 calc(17 * var(--login-unit));
+            }
+
+            .password-wrapper input {
+                padding-right: calc(58 * var(--login-unit));
+            }
+
+            .toggle-password {
+                right: calc(12 * var(--login-unit));
+                width: calc(38 * var(--login-unit));
+                height: calc(38 * var(--login-unit));
+                padding: calc(5 * var(--login-unit));
+            }
+
+            .toggle-password svg {
+                width: calc(23 * var(--login-unit));
+                height: calc(23 * var(--login-unit));
+            }
+
+            .submit-btn {
+                margin-top: calc(6 * var(--login-unit));
+            }
+
+            .switch-link,
+            .register-note,
+            .prototype-note {
+                max-width: none;
+                color: #666;
+                font-size: max(13px, calc(14 * var(--login-unit)));
+                line-height: 1.6;
+                margin: calc(16 * var(--login-unit)) 0 0;
+            }
+
+            .alert {
+                font-size: max(14px, calc(15 * var(--login-unit)));
+                padding: calc(12 * var(--login-unit));
+                border-radius: calc(10 * var(--login-unit));
+                margin: 0 0 calc(20 * var(--login-unit));
             }
         }
 
