@@ -139,7 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'Pendaftaran berhasil. Silakan masuk menggunakan NIM/email dan kata sandi Anda.'
                 );
 
-                redirect('login.php?role=mahasiswa');
+                redirect('login.php');
             }
 
         } catch (PDOException $e) {

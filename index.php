@@ -661,8 +661,6 @@ body {
         <a href="#layanan">Layanan</a>
         <a href="#alur">Alur</a>
         <a href="#status">Status</a>
-        <a href="<?= url('login.php') ?>" class="btn-login">Masuk</a>
-        <a href="<?= url('register.php') ?>" class="btn-register">Daftar</a>
     </nav>
 
 </header>
@@ -688,18 +686,6 @@ body {
                 notifikasi saat surat diproses hingga diterbitkan.
                 Semua layanan dalam satu tempat.
             </p>
-
-            <div class="hero-buttons">
-
-                <a href="<?= url('register.php') ?>" class="btn-primary">
-                    Daftar sebagai Mahasiswa
-                </a>
-
-                <a href="<?= url('login.php?role=mahasiswa') ?>" class="btn-secondary">
-                    Masuk
-                </a>
-
-            </div>
 
             <p class="hero-note">
                 Admin dan staf akademik masuk melalui portal khusus.
@@ -908,7 +894,7 @@ body {
                     Daftar Sekarang
                 </a>
 
-                <a href="<?= url('login.php?role=mahasiswa') ?>" class="btn-outline">
+                <a href="<?= url('login.php') ?>" class="btn-outline">
                     Masuk
                 </a>
 
