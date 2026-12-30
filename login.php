@@ -112,7 +112,7 @@ h1{font-size:clamp(28px,2.5vw,37px);margin:0 0 8px;font-weight:800;letter-spacin
 </aside>
 <main class="form-panel">
  <div class="form-content">
-  <h1>Selamat Datang</h1>
+  <h1>Layanan Surat Digital</h1>
   <p class="subtitle">Gunakan email atau NIM akunmu.</p>
   <?php if (!empty($_SESSION['flash'])): ?>
    <?php [$flashType, $flashMessage] = $_SESSION['flash']; unset($_SESSION['flash']); ?>

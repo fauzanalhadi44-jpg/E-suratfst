@@ -7,10 +7,10 @@ $menu = $isAdmin ? [
     ['Dashboard', 'admin/dashboard.php'], ['Kelola Pengajuan', 'admin/pengajuan.php'],
     ['Surat Diproses', 'admin/pengajuan.php?status=Diproses'], ['Surat Disetujui', 'admin/pengajuan.php?status=Disetujui'],
     ['Surat Ditolak', 'admin/pengajuan.php?status=Ditolak'], ['Data Mahasiswa', 'admin/mahasiswa.php'],
-    ['Laporan', 'admin/laporan.php'], ['Notifikasi', 'notifikasi.php'], ['Profil', 'profil.php'],
+    ['Laporan', 'admin/laporan.php'], ['Profil', 'profil.php'],
 ] : [
     ['Dashboard', 'mahasiswa/dashboard.php'], ['Ajukan Surat', 'mahasiswa/ajukan.php'],
-    ['Riwayat Pengajuan', 'mahasiswa/riwayat.php'], ['Notifikasi', 'notifikasi.php'], ['Profil', 'profil.php'],
+    ['Riwayat Pengajuan', 'mahasiswa/riwayat.php'], ['Profil', 'profil.php'],
 ];
 $nu = unread($pdo);
 ?><!doctype html>
@@ -25,7 +25,7 @@ $nu = unread($pdo);
     <a href="<?= url($href) ?>" class="<?= $key === $href ? 'on' : '' ?>"><?= e($lbl) ?></a>
   <?php endforeach; ?></nav>
   <div class="usercard"><strong><?= e($u['nama']) ?></strong><br><span style="opacity:.8"><?= $isAdmin ? 'Admin / Staf Akademik' : 'Mahasiswa' ?></span>
-    <form method="post" action="<?= url('logout.php') ?>" data-confirm="Yakin ingin keluar?"><?= csrf_field() ?><button class="btn sec sm" type="submit">Keluar</button></form>
+    <form method="post" action="<?= url('logout.php') ?>" data-logout-trigger><?= csrf_field() ?><button class="btn sec sm" type="submit">Keluar</button></form>
   </div>
 </aside>
 <button class="sidebar-backdrop" type="button" aria-label="Tutup menu" hidden></button>
